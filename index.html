@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Open in Steam</title>
+  <style>
+    :root { color-scheme: light dark; --bg: #f4f6f8; --fg: #1b2838; --muted: #5c6b7a; --accent: #1a9fff; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #1b2838; --fg: #e6edf3; --muted: #9fb0c0; } }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--fg);
+           font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 16px; box-sizing: border-box; }
+    main { max-width: 420px; text-align: center; }
+    h1 { font-size: 1.4rem; margin: 0 0 .5rem; }
+    p { color: var(--muted); margin: .5rem 0; word-break: break-all; }
+    a.button { display: inline-block; margin-top: 1rem; padding: .7rem 1.4rem; border-radius: 6px; background: var(--accent);
+               color: #fff; text-decoration: none; font-weight: 600; }
+    a.plain { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="title">Opening in Steam…</h1>
+    <p id="detail"></p>
+    <div id="actions" hidden>
+      <a class="button" id="open">Open in Steam</a>
+      <p><a class="plain" id="web">Open in web browser instead</a></p>
+      <p>You can close this tab once Steam opens.</p>
+    </div>
+  </main>
+  <script>
+    // Only Steam's own sites are allowed so this page can't be used to open
+    // arbitrary pages through Steam.
+    var STEAM_HOSTS = [
+      'store.steampowered.com', 'steampowered.com', 'www.steampowered.com',
+      'help.steampowered.com', 'checkout.steampowered.com', 'partner.steampowered.com',
+      'steamcommunity.com', 'www.steamcommunity.com', 's.team'
+    ];
+
+    function parseSteamTarget(search) {
+      var raw = new URLSearchParams(search).get('url');
+      if (!raw) return null;
+      try {
+        var url = new URL(raw);
+        if ((url.protocol !== 'https:' && url.protocol !== 'http:') ||
+            STEAM_HOSTS.indexOf(url.hostname.toLowerCase()) === -1) return null;
+        return { web: url.href, steam: 'steam://openurl/' + url.href };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    var target = parseSteamTarget(location.search);
+    if (target) {
+      document.getElementById('detail').textContent = target.web;
+      document.getElementById('open').href = target.steam;
+      document.getElementById('web').href = target.web;
+      document.getElementById('actions').hidden = false;
+      location.href = target.steam;
+      setTimeout(function () { document.getElementById('title').textContent = 'Did Steam open?'; }, 1500);
+    } else {
+      document.getElementById('title').textContent = 'Not a Steam link';
+      document.getElementById('detail').textContent = 'This page only opens links to Steam websites.';
+    }
+  </script>
+</body>
+</html>
